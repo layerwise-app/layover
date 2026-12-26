@@ -1,135 +1,105 @@
-import { useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Field, useSend } from '~/components/Bits';
+import { Folder } from '~/components/Folder';
 import { track } from '~/lib/analytics';
 import { authClient } from '~/lib/auth-client';
-import { Button } from '~/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '~/components/ui/card';
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
+import { confirmOwner } from '~/lib/writer.functions';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/sign-up')({
-  head: () => seo({ title: 'Create an account', noindex: true }),
-  component: SignUpPage
+  head: () => seo({ title: 'Set up the writer’s room', noindex: true }),
+  component: SignUp
 });
 
-function SignUpPage() {
+function SignUp() {
   const navigate = useNavigate();
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const passwordsMatch = password === confirmPassword;
+  const [code, setCode] = useState('');
+  const [asked, setAsked] = useState(false);
 
-  const signUp = useMutation({
-    mutationFn: async () => {
-      const { error } = await authClient.signUp.email({
-        name,
-        email,
-        password
-      });
-      if (error) throw new Error(error.message ?? 'Failed to create account');
-    },
-    onSuccess: () => {
-      track('signup_completed', { method: 'password' });
-      return navigate({ to: '/dashboard' });
-    }
+  const start = useSend(async () => {
+    const { error } = await authClient.signUp.email({ email, password, name: 'Writer' });
+    return error ? { ok: false, message: error.message } : { ok: true };
+  });
+  const confirm = useSend(async () => {
+    const result = await confirmOwner({ data: { code: code.trim(), password } });
+    if (!result.ok) return result;
+    const { error } = await authClient.signIn.email({ email, password });
+    return error ? { ok: false, message: error.message } : { ok: true };
   });
 
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>Create an account</CardTitle>
-          <CardDescription>
-            Sign up with your email and password.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            className='flex flex-col gap-4'
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!passwordsMatch) return;
-              signUp.mutate();
-            }}
-          >
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='name'>Name</Label>
-              <Input
-                id='name'
-                autoComplete='name'
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='email'>Email</Label>
-              <Input
-                id='email'
-                type='email'
-                autoComplete='email'
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='password'>Password</Label>
-              <Input
-                id='password'
-                type='password'
-                autoComplete='new-password'
-                minLength={8}
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='confirm-password'>Confirm password</Label>
-              <Input
-                id='confirm-password'
-                type='password'
-                autoComplete='new-password'
-                minLength={8}
-                required
-                aria-invalid={confirmPassword ? !passwordsMatch : undefined}
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-              />
-              {confirmPassword && !passwordsMatch ? (
-                <p className='text-sm text-destructive'>
-                  Passwords do not match.
+    <Folder footer={false}>
+      <div className='door'>
+        <h1>{asked ? 'Check your email' : 'Set up the room'}</h1>
+        {asked ? (
+          <>
+            <p className='door-lede'>
+              We sent a 6-digit code to {email}. It works for 10 minutes.
+            </p>
+            <form
+              onSubmit={async (event) => {
+                if (!(await confirm.submit(event))) return;
+                track('signup_completed', { method: 'password' });
+                await navigate({ to: '/dashboard' });
+              }}
+            >
+              <Field label='Code'>
+                {(props) => (
+                  <input {...props} key='code' className='code' inputMode='numeric' autoComplete='one-time-code' autoFocus required maxLength={6} pattern='[0-9]{6}' title='The 6 digits from the email' value={code} onChange={(e) => setCode(e.target.value)} />
+                )}
+              </Field>
+              {confirm.problem ? (
+                <p className='problem' role='alert'>
+                  {confirm.problem}
                 </p>
               ) : null}
-            </div>
-            {signUp.error ? (
-              <p className='text-sm text-destructive'>{signUp.error.message}</p>
-            ) : null}
-            <Button
-              type='submit'
-              disabled={!passwordsMatch || signUp.isPending}
-            >
-              {signUp.isPending ? 'Creating account…' : 'Create account'}
-            </Button>
-            <p className='text-center text-sm text-muted-foreground'>
-              Already have an account?{' '}
-              <Link to='/sign-in' className='underline'>
-                Sign in
-              </Link>
+              <button className='btn' disabled={confirm.state !== 'idle'}>
+                {confirm.state === 'idle' ? 'Open the room' : 'Checking'}
+              </button>
+              <button type='button' className='textlink' onClick={() => setAsked(false)}>
+                Start again for a new code
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <p className='door-lede'>
+              This is for the 1 person who writes here. Use the address set as the
+              owner in the site’s config file, and confirm it with a code.
             </p>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+            <form
+              onSubmit={async (event) => {
+                if (await start.submit(event)) setAsked(true);
+              }}
+            >
+              <Field label='Email'>
+                {(props) => (
+                  <input {...props} type='email' autoComplete='email' required value={email} onChange={(e) => setEmail(e.target.value)} />
+                )}
+              </Field>
+              <Field label='Password' hint='At least 8 characters.'>
+                {(props) => (
+                  <input {...props} type='password' autoComplete='new-password' minLength={8} maxLength={128} required value={password} onChange={(e) => setPassword(e.target.value)} />
+                )}
+              </Field>
+              {start.problem ? (
+                <p className='problem' role='alert'>
+                  {start.problem}
+                </p>
+              ) : null}
+              <button className='btn' disabled={start.state === 'sending'}>
+                {start.state === 'sending' ? 'Sending' : 'Send me a code'}
+              </button>
+            </form>
+          </>
+        )}
+        <p className='door-links'>
+          <Link to='/sign-in'>Sign in instead</Link>
+        </p>
+      </div>
+    </Folder>
   );
 }

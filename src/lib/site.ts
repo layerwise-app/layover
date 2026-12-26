@@ -1,38 +1,25 @@
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequestUrl } from '@tanstack/react-start/server';
-
-type Site = {
-  name: string;
-  description: string;
-  /**
-   * The address search engines should index, like `https://bloombakery.com`.
-   * Empty uses the address each visitor opened. Set it when a custom domain is
-   * connected, so the layerwise.site address isn't indexed as a copy.
-   */
-  url: string;
-  /**
-   * Share image for link previews on Instagram, iMessage, WhatsApp, and
-   * search: a 1200×630 PNG or JPG in `public/`, like `/og-image.jpg`. Pages
-   * can set their own. Empty shows previews without an image.
-   */
-  image: string;
-  imageAlt: string;
-  /** The `content` of Google Search Console's HTML tag, if it's used. */
-  googleSiteVerification: string;
-};
+import { config } from '~/config';
 
 /** What search engines and link previews read about this site. */
-export const site: Site = {
-  name: 'My App',
-  description: 'Built with Layerwise',
-  url: '',
-  image: '',
-  imageAlt: '',
+export const site = {
+  name: config.name,
+  description: config.description,
+  url: config.url,
+  /** Drawn by the site itself; see `src/server/og.ts`. */
+  image: '/og/home.png',
+  imageAlt: `${config.name}. ${config.tagline}`,
+  /** The `content` of Google Search Console's HTML tag, if it's used. */
   googleSiteVerification: ''
 };
 
-/** Public pages in `/sitemap.xml`. Add every page search engines should find. */
-export const sitemapPaths: string[] = ['/'];
+/** Public pages in `/sitemap.xml`. Published pieces are added to these. */
+export const sitemapPaths: string[] = [
+  '/',
+  '/line',
+  ...config.topics.map((topic) => `/line/${topic.id}`)
+];
 
 const requestOrigin = createIsomorphicFn()
   .server(() => getRequestUrl().origin)

@@ -1,0 +1,131 @@
+{
+  "bridge-first-sun.webp": {
+    "width": 1919,
+    "height": 1178,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "candle.webp": {
+    "width": 1919,
+    "height": 1279,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "fog-and-a-gentleman.webp": {
+    "width": 1919,
+    "height": 1220,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "fogged-window.webp": {
+    "width": 1919,
+    "height": 1125,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "green-coat.webp": {
+    "width": 1919,
+    "height": 1176,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "last-shelter.webp": {
+    "width": 1535,
+    "height": 1099,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1535
+    ]
+  },
+  "mittens.webp": {
+    "width": 1919,
+    "height": 1215,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "shoes-on-the-floor.webp": {
+    "width": 1919,
+    "height": 1023,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "snow-crossing.webp": {
+    "width": 1381,
+    "height": 1048,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1381
+    ]
+  },
+  "street-steam.webp": {
+    "width": 901,
+    "height": 1099,
+    "sizes": [
+      480,
+      800,
+      901
+    ]
+  },
+  "two-umbrellas.webp": {
+    "width": 1573,
+    "height": 1023,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1573
+    ]
+  },
+  "umbrella-at-the-door.webp": {
+    "width": 1861,
+    "height": 1137,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  },
+  "window-seat.webp": {
+    "width": 1919,
+    "height": 1899,
+    "sizes": [
+      480,
+      800,
+      1200,
+      1800
+    ]
+  }
+}

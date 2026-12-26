@@ -1,0 +1,8 @@
+{
+  // An empty database for the tests. Nothing here is published.
+  "name": "layover-tests",
+  "compatibility_date": "2026-04-27",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "tests", "database_id": "tests" }
+  ]
+}

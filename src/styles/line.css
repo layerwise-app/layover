@@ -1,0 +1,358 @@
+/* The whole route: across the page on a wide screen, down it on a phone. */
+
+@layer components {
+  .line-page {
+    position: relative;
+  }
+  .branches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border-bottom: 3px solid var(--rule);
+  }
+  .branches a {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.55em;
+    padding: 13px 18px 12px;
+    border-right: 1px solid var(--rule);
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .branches a:last-child {
+    border-right: 0;
+  }
+  .branches a span {
+    margin-left: auto;
+    padding-left: 0.6em;
+  }
+  .branches a:hover {
+    background: var(--wash);
+  }
+  .branches a[aria-current] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .branches a:focus-visible {
+    outline-offset: -5px;
+  }
+
+  .track {
+    position: relative;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 640px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+  }
+  .stage.dragging {
+    cursor: grabbing;
+  }
+  .map {
+    position: relative;
+    height: 470px;
+    flex: none;
+    will-change: transform;
+  }
+  .map > svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .map > svg path {
+    fill: none;
+    stroke-linejoin: round;
+  }
+  .main-line {
+    stroke: var(--line);
+    stroke-width: 24;
+  }
+  .future-line {
+    stroke: var(--line);
+    stroke-width: 24;
+    stroke-dasharray: 10 14;
+  }
+  .casing {
+    stroke: var(--paper);
+    stroke-width: 11;
+  }
+  .branch-line {
+    stroke: var(--branch);
+    stroke-width: 5;
+    transition: opacity 0.25s;
+  }
+  .map,
+  .down {
+    --branch: var(--frame);
+  }
+  .dark :is(.map, .down) {
+    --branch: #5f9b82;
+  }
+  .branch-line.chosen {
+    stroke-width: 12;
+  }
+  .branch-line.off,
+  .casing.off {
+    opacity: 0;
+  }
+  .season-name {
+    position: absolute;
+    font-size: 3.4rem;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.86;
+    white-space: nowrap;
+  }
+  .season-name small {
+    display: block;
+    margin-top: 0.4em;
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+  .halt {
+    position: absolute;
+    width: 0;
+    height: 0;
+    text-decoration: none;
+    transition: opacity 0.25s;
+    -webkit-user-drag: none;
+  }
+  .halt i {
+    position: absolute;
+    left: -21px;
+    top: -21px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--stop);
+    border: 9px solid var(--stop-ring);
+    transition: transform 0.18s;
+  }
+  .halt[data-read='true'] i {
+    background: var(--stop-ring);
+  }
+  .halt b {
+    position: absolute;
+    left: -21px;
+    bottom: 36px;
+    width: 206px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .halt.here i,
+  .halt:hover i {
+    transform: scale(1.32);
+  }
+  .halt.off b {
+    color: var(--quiet);
+    font-weight: 400;
+  }
+  .halt.off i {
+    transform: scale(0.52);
+  }
+  .halt:focus-visible {
+    outline: none;
+  }
+  .halt:focus-visible i {
+    outline: 4px solid var(--ink);
+    outline-offset: 4px;
+  }
+  .tie {
+    position: absolute;
+    color: var(--branch);
+    font-size: 22px;
+    line-height: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.25s;
+  }
+  .tie .mark {
+    width: 18px;
+    height: 18px;
+  }
+
+  .line-title {
+    position: absolute;
+    left: var(--gutter);
+    width: 330px;
+  }
+  .line-title h1 {
+    font-size: 5.4rem;
+    letter-spacing: -0.05em;
+    line-height: 0.82;
+  }
+  .line-title p {
+    margin-top: 18px;
+    font-weight: 700;
+    max-width: 17rem;
+  }
+
+  .callout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-content: start;
+    margin: 0 var(--gutter);
+    padding-top: 16px;
+    border-top: 3px solid var(--rule);
+  }
+  .callout .when {
+    grid-column: 1 / span 3;
+    font-weight: 700;
+  }
+  .callout .when strong {
+    display: block;
+    font-size: clamp(2.6rem, 4.4vw, 4rem);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    margin-bottom: 10px;
+  }
+  .callout .say {
+    grid-column: 4 / span 5;
+  }
+  .callout h2 a {
+    text-decoration: none;
+  }
+  .callout h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 0.08em;
+  }
+  .callout h2 {
+    font-size: clamp(2.2rem, 4.4vw, 4rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+  .callout .say p {
+    margin-top: 14px;
+    max-width: 34rem;
+    font-family: var(--text);
+    font-size: 1.1875rem;
+    line-height: 1.45;
+  }
+  .callout .photo {
+    grid-column: 9 / span 4;
+    max-height: clamp(210px, 30vh, 300px);
+    overflow: hidden;
+  }
+  .callout .photo img {
+    height: clamp(210px, 30vh, 300px);
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .full-table {
+    padding: clamp(40px, 5vw, 72px) var(--gutter) clamp(56px, 7vw, 96px);
+  }
+
+  .down {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .branches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .branches a {
+      padding: 11px 14px;
+      border-right: 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .branches a:first-child {
+      grid-column: 1 / -1;
+    }
+    .branches a:nth-child(even) {
+      border-right: 1px solid var(--hairline);
+    }
+    .branches a:nth-child(n + 4) {
+      border-bottom: 0;
+    }
+    .track,
+    .full-table {
+      display: none;
+    }
+    .down {
+      position: relative;
+      display: block;
+      padding-bottom: 60px;
+    }
+    .down > div > svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .down > div > svg path {
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .down .main-line,
+    .down .future-line {
+      stroke-width: 14;
+    }
+    .down .branch-line.chosen {
+      stroke-width: 8;
+    }
+    .down .halt i {
+      left: -14px;
+      top: -14px;
+      width: 28px;
+      height: 28px;
+      border-width: 6px;
+    }
+    .down .halt span {
+      position: absolute;
+      left: var(--gap, 34px);
+      top: -14px;
+      width: var(--room);
+    }
+    .down .halt b {
+      position: static;
+      display: block;
+      width: auto;
+      font-size: 1.625rem;
+    }
+    .down .halt.off b {
+      font-weight: 700;
+    }
+    .down .halt small {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      margin-top: 6px;
+      font-size: 0.9375rem;
+      color: var(--quiet);
+    }
+    .down .halt.here b {
+      text-decoration: underline;
+      text-decoration-color: var(--line);
+      text-decoration-thickness: 0.14em;
+      text-underline-offset: 0.12em;
+    }
+    .down .season-name {
+      font-size: 2.6rem;
+    }
+    .line-title {
+      position: static;
+      width: auto;
+      padding: 26px 16px 4px;
+    }
+    .line-title h1 {
+      font-size: 4.4rem;
+    }
+  }
+}
