@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Layover">
+  <!-- The line comes down the page, turns, and reaches its last stop: an L. -->
+  <rect width="512" height="512" fill="#0b3b2c"/>
+  <path d="M136 0V300L212 376H372" fill="none" stroke="#ff5a00" stroke-width="124" stroke-linejoin="round"/>
+  <circle cx="372" cy="376" r="92" fill="#fff"/>
+  <circle cx="372" cy="376" r="40" fill="#0b3b2c"/>
+</svg>
